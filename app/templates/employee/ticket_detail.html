@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket {{ ticket.ticket_number }} - ITSM-Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Breadcrumb & Back Action -->
+    <div class="flex items-center justify-between">
+        <nav class="flex text-xs text-slate-500 gap-2 items-center">
+            <a href="{{ url_for('employee.dashboard') }}" class="hover:text-indigo-600 transition">Dashboard</a>
+            <span>/</span>
+            <a href="{{ url_for('employee.my_tickets') }}" class="hover:text-indigo-600 transition">My Tickets</a>
+            <span>/</span>
+            <span class="font-mono font-bold text-slate-800">{{ ticket.ticket_number }}</span>
+        </nav>
+
+        {% if ticket.can_be_deleted_by(current_user) %}
+            <form method="POST" action="{{ url_for('employee.delete_ticket', ticket_number=ticket.ticket_number) }}" onsubmit="return confirm('Are you sure you want to delete this open unassigned ticket? This cannot be undone.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                    <span>Delete Ticket</span>
+                </button>
+            </form>
+        {% elif ticket.created_by_id == current_user.id %}
+            <span class="text-xs text-slate-400 inline-flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg" title="Assigned or in-progress tickets cannot be deleted per company policy">
+                <i class="fa-solid fa-lock text-slate-400 text-xs"></i>
+                <span>Locked (Assigned to Support)</span>
+            </span>
+        {% endif %}
+    </div>
+
+    <!-- Ticket Main Header Banner -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">
+                        {{ ticket.ticket_number }}
+                    </span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full border {{ ticket.status_color }}">
+                        <i class="fa-solid fa-circle text-[8px] mr-1"></i> {{ ticket.status }}
+                    </span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full border {{ ticket.priority_color }}">
+                        {{ ticket.priority }} Priority
+                    </span>
+                    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                        {{ ticket.category }}
+                    </span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">{{ ticket.title }}</h1>
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                    <span>Submitted by <strong class="text-slate-700">{{ ticket.creator.full_name }}</strong> ({{ ticket.creator.department }})</span>
+                    <span>•</span>
+                    <span><i class="fa-regular fa-clock mr-1"></i> {{ ticket.created_at|datetime_format }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visual Progress Stepper -->
+        <div class="pt-4 border-t border-slate-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-4">Lifecycle Status Tracker</span>
+            
+            {% set status_step = 1 %}
+            {% if ticket.status == 'Open' and ticket.is_assigned %}
+                {% set status_step = 2 %}
+            {% elif ticket.status == 'In Progress' %}
+                {% set status_step = 3 %}
+            {% elif ticket.status == 'Resolved' %}
+                {% set status_step = 4 %}
+            {% elif ticket.status == 'Closed' %}
+                {% set status_step = 5 %}
+            {% endif %}
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <!-- Step 1: Submitted -->
+                <div class="flex items-center gap-3 p-3 rounded-2xl {{ 'bg-indigo-50 border border-indigo-200 text-indigo-900' if status_step >= 1 else 'bg-slate-50 text-slate-400' }}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ 'bg-indigo-600 text-white' if status_step >= 1 else 'bg-slate-200 text-slate-600' }}">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-bold">1. Submitted</span>
+                        <span class="block text-[10px] text-slate-500">Ticket logged</span>
+                    </div>
+                </div>
+
+                <!-- Step 2: Assigned / Triaged -->
+                <div class="flex items-center gap-3 p-3 rounded-2xl {{ 'bg-indigo-50 border border-indigo-200 text-indigo-900' if status_step >= 2 else 'bg-slate-50 text-slate-400' }}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ 'bg-indigo-600 text-white' if status_step >= 2 else 'bg-slate-200 text-slate-600' }}">
+                        {% if status_step >= 2 %}<i class="fa-solid fa-check"></i>{% else %}2{% endif %}
+                    </div>
+                    <div>
+                        <span class="block text-xs font-bold">2. Assigned</span>
+                        <span class="block text-[10px] text-slate-500">{% if ticket.assignee %}{{ ticket.assignee.full_name }}{% else %}Awaiting engineer{% endif %}</span>
+                    </div>
+                </div>
+
+                <!-- Step 3: In Progress -->
+                <div class="flex items-center gap-3 p-3 rounded-2xl {{ 'bg-indigo-50 border border-indigo-200 text-indigo-900' if status_step >= 3 else 'bg-slate-50 text-slate-400' }}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ 'bg-indigo-600 text-white' if status_step >= 3 else 'bg-slate-200 text-slate-600' }}">
+                        {% if status_step >= 3 %}<i class="fa-solid fa-check"></i>{% else %}3{% endif %}
+                    </div>
+                    <div>
+                        <span class="block text-xs font-bold">3. In Progress</span>
+                        <span class="block text-[10px] text-slate-500">Active investigation</span>
+                    </div>
+                </div>
+
+                <!-- Step 4: Resolved -->
+                <div class="flex items-center gap-3 p-3 rounded-2xl {{ 'bg-purple-50 border border-purple-200 text-purple-900' if status_step >= 4 else 'bg-slate-50 text-slate-400' }}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ 'bg-purple-600 text-white' if status_step >= 4 else 'bg-slate-200 text-slate-600' }}">
+                        {% if status_step >= 4 %}<i class="fa-solid fa-circle-check"></i>{% else %}4{% endif %}
+                    </div>
+                    <div>
+                        <span class="block text-xs font-bold">4. Resolved</span>
+                        <span class="block text-[10px] text-slate-500">Fix applied</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 2 Column Layout: Details & Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Description, Resolution & Conversation (2 Cols) -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Issue Description -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-3">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <i class="fa-solid fa-align-left text-indigo-500"></i> Issue Description
+                </h3>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-sans">
+                    {{ ticket.description }}
+                </div>
+            </div>
+
+            <!-- Resolution Notes (if available) -->
+            {% if ticket.resolution_notes %}
+                <div class="bg-emerald-50/60 rounded-3xl border border-emerald-200 p-6 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i> IT Resolution Notes
+                        </h3>
+                        {% if ticket.resolved_at %}
+                            <span class="text-xs text-emerald-700 font-mono">Resolved on {{ ticket.resolved_at|datetime_format }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-4 bg-white rounded-2xl border border-emerald-100 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap shadow-2xs">
+                        {{ ticket.resolution_notes }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Conversation & Comments -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-comments text-indigo-500"></i> Conversation & Updates
+                    </h3>
+                    <span class="text-xs text-slate-400 font-mono">{{ ticket.comments|length }} message(s)</span>
+                </div>
+
+                <!-- Comment List -->
+                <div class="space-y-4">
+                    {% for comment in ticket.comments %}
+                        {% if not comment.is_internal or current_user.is_admin() or current_user.is_engineer() %}
+                            <div class="flex gap-3 p-4 rounded-2xl {{ 'bg-indigo-50/60 border border-indigo-100' if comment.author.is_admin() or comment.author.is_engineer() else 'bg-slate-50 border border-slate-100' }}">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0 {{ 'bg-indigo-600' if comment.author.is_admin() or comment.author.is_engineer() else 'bg-slate-600' }}">
+                                    {{ comment.author.full_name[:2].upper() }}
+                                </div>
+                                <div class="flex-1 space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-xs text-slate-900">{{ comment.author.full_name }}</span>
+                                            {% if comment.author.is_admin() %}
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">IT Admin</span>
+                                            {% elif comment.author.is_engineer() %}
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">Support Staff</span>
+                                            {% else %}
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-200 text-slate-600">Employee</span>
+                                            {% endif %}
+                                            {% if comment.is_internal %}
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Internal IT Note</span>
+                                            {% endif %}
+                                        </div>
+                                        <span class="text-[11px] text-slate-400 font-mono">{{ comment.created_at|datetime_format }}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">{{ comment.content }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="py-6 text-center text-xs text-slate-400 italic">
+                            No additional messages have been posted on this ticket yet.
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Add Comment Form -->
+                {% if ticket.status != 'Closed' %}
+                    <form method="POST" action="" class="space-y-3 pt-4 border-t border-slate-100">
+                        {{ comment_form.hidden_tag() }}
+                        <div>
+                            <label for="content" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                Add Message / Clarification
+                            </label>
+                            {{ comment_form.content(rows="3", class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-2xs font-sans", placeholder="Type your message, additional observations, or reply to IT...") }}
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-sm transition">
+                                <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                                <span>Send Update</span>
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="p-3 rounded-xl bg-slate-100 text-center text-xs text-slate-500 font-medium">
+                        This ticket has been Closed. You can no longer post new replies.
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Right: Metadata Sidebar & Audit Trail (1 Col) -->
+        <div class="space-y-6">
+
+            <!-- Assigned Engineer Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Assigned IT Engineer</span>
+                {% if ticket.assignee %}
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                        <div class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
+                            {{ ticket.assignee.full_name[:2].upper() }}
+                        </div>
+                        <div class="space-y-0.5">
+                            <h4 class="font-bold text-sm text-slate-900">{{ ticket.assignee.full_name }}</h4>
+                            <p class="text-[11px] text-slate-500">{{ ticket.assignee.email }}</p>
+                            <span class="inline-block text-[10px] font-semibold text-indigo-700 uppercase tracking-wider">{{ ticket.assignee.role.title() }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 text-center space-y-1">
+                        <i class="fa-solid fa-hourglass-half text-amber-500 text-base"></i>
+                        <p class="text-xs font-bold text-amber-800">Unassigned</p>
+                        <p class="text-[11px] text-amber-700">Currently awaiting triage by IT team.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Ticket Details Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3 text-xs">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block border-b border-slate-100 pb-2">Ticket Specifications</span>
+                
+                <div class="flex justify-between py-1 border-b border-slate-50">
+                    <span class="text-slate-400">Category:</span>
+                    <span class="font-semibold text-slate-800">{{ ticket.category }}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-50">
+                    <span class="text-slate-400">Priority:</span>
+                    <span class="font-semibold text-slate-800">{{ ticket.priority }}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-50">
+                    <span class="text-slate-400">Status:</span>
+                    <span class="font-semibold text-slate-800">{{ ticket.status }}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-50">
+                    <span class="text-slate-400">Date Created:</span>
+                    <span class="font-mono text-slate-700">{{ ticket.created_at|datetime_format }}</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-50">
+                    <span class="text-slate-400">Last Activity:</span>
+                    <span class="font-mono text-slate-700">{{ ticket.updated_at|datetime_format }}</span>
+                </div>
+                {% if ticket.resolved_at %}
+                <div class="flex justify-between py-1 border-b border-slate-50">
+                    <span class="text-slate-400">Resolved Date:</span>
+                    <span class="font-mono text-emerald-700 font-semibold">{{ ticket.resolved_at|datetime_format }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Activity Log / Audit Trail -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Activity Log</span>
+                <div class="space-y-4 relative">
+                    {% for item in ticket.timeline %}
+                        <div class="relative pl-6 pb-2 timeline-stem">
+                            <span class="absolute left-0 top-1 w-2.5 h-2.5 rounded-full bg-indigo-500 ring-4 ring-indigo-50"></span>
+                            <div class="text-xs font-bold text-slate-800">{{ item.action }}</div>
+                            {% if item.details %}
+                                <div class="text-[11px] text-slate-500 mt-0.5">{{ item.details }}</div>
+                            {% endif %}
+                            <div class="text-[10px] text-slate-400 font-mono mt-1">{{ item.created_at|datetime_format }}</div>
+                        </div>
+                    {% else %}
+                        <div class="text-xs text-slate-400 italic">No activity recorded yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

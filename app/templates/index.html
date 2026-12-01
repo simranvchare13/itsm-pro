@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}ITSM-Pro - Centralized IT Service Management{% endblock %}
+
+{% block content %}
+<div class="space-y-16 py-6">
+    <!-- Hero Section -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-8 md:p-14 shadow-2xl border border-slate-800">
+        <div class="relative z-10 max-w-3xl space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold tracking-wide uppercase">
+                <i class="fa-solid fa-shield-halved text-xs"></i>
+                Enterprise IT Service Management System
+            </div>
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight">
+                Modern IT Support. <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-sky-300 to-emerald-400">
+                    Transparent & Centralized.
+                </span>
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                Eliminate lost emails, disjointed chat requests, and delayed resolutions. 
+                <strong class="text-white">ITSM-Pro</strong> provides end-to-end ticketing, automated tracking, team assignments, and transparent status workflows for the entire enterprise.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+                <a href="{{ url_for('auth.login') }}" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 transition transform hover:-translate-y-0.5">
+                    <span>Access Portal</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </a>
+                <a href="{{ url_for('auth.register') }}" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold px-6 py-3.5 rounded-xl transition">
+                    <i class="fa-solid fa-user-plus text-xs"></i>
+                    <span>Register as Employee</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Decorative background shapes -->
+        <div class="absolute -right-20 -top-20 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-20 -bottom-20 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    </div>
+
+    <!-- Quick Demo Accounts Highlight Card -->
+    <div class="bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-100 rounded-2xl p-6 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100/70 px-2.5 py-0.5 rounded-md">
+                    <i class="fa-solid fa-bolt"></i> Quick Demo Access
+                </span>
+                <h3 class="text-lg font-bold text-slate-800">Pre-configured Demo Accounts Ready to Test</h3>
+                <p class="text-slate-600 text-sm">Experience the app immediately with sample data, roles, and tickets.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ url_for('auth.login') }}" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                    <i class="fa-solid fa-user-shield text-indigo-400"></i>
+                    <span>Sign in to Test</span>
+                </a>
+            </div>
+        </div>
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="bg-white p-3.5 rounded-xl border border-indigo-100 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="font-bold text-slate-800 block">IT Administrator</span>
+                    <span class="text-slate-500 font-mono">admin@itsmpro.local</span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono font-medium">Admin@123</span>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-indigo-100 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="font-bold text-slate-800 block">Support Engineer</span>
+                    <span class="text-slate-500 font-mono">engineer@itsmpro.local</span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono font-medium">Eng@123</span>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-indigo-100 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="font-bold text-slate-800 block">Standard Employee</span>
+                    <span class="text-slate-500 font-mono">employee@itsmpro.local</span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono font-medium">Emp@123</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Grid -->
+    <div class="space-y-6">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Tailored for the Complete IT Lifecycle</h2>
+            <p class="text-slate-500 text-sm">Empowering employees with clear visibility while giving IT managers complete operational control.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Feature 1 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
+                <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl mb-4">
+                    <i class="fa-solid fa-plus-circle"></i>
+                </div>
+                <h3 class="font-bold text-slate-800 text-lg mb-2">Effortless Ticket Submission</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Employees can submit categorized tickets with detailed descriptions and custom priority tiers. Unique tracking numbers are generated automatically.
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                    <i class="fa-solid fa-bars-progress"></i>
+                </div>
+                <h3 class="font-bold text-slate-800 text-lg mb-2">Visual Lifecycle Tracking</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Track the lifecycle stage from Open, In Progress, Resolved to Closed with a step-by-step progress pipeline, complete timeline audit logs, and updates.
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
+                <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl mb-4">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <h3 class="font-bold text-slate-800 text-lg mb-2">Central Admin Command</h3>
+                <p class="text-slate-500 text-sm leading-relaxed">
+                    Manage service requests, assign engineers, update resolution notes, monitor priority distributions, and manage user accounts and roles.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business Rules Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs">
+        <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-scale-balanced text-indigo-600"></i>
+            Enforced Business Rules & Security
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-fingerprint text-indigo-500"></i> Unique Identifiers
+                </div>
+                <p class="text-slate-500">Both Employee ID and Email ID are strictly validated for uniqueness across all registrations.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock text-emerald-500"></i> Encrypted Credentials
+                </div>
+                <p class="text-slate-500">All user passwords are encrypted using Werkzeug PBKDF2:SHA256 salted hashes.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-lock text-amber-500"></i> Private Ticket Access
+                </div>
+                <p class="text-slate-500">Employees are restricted to their own submitted tickets; IT Admins have full oversight.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can text-rose-500"></i> Deletion Governance
+                </div>
+                <p class="text-slate-500">Employees can only delete tickets when status is Open and unassigned. Assigned tickets are locked.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

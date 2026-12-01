@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Ticket {{ ticket.ticket_number }} - IT Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Top Breadcrumb & Actions -->
+    <div class="flex items-center justify-between">
+        <nav class="flex text-xs text-slate-500 gap-2 items-center">
+            <a href="{{ url_for('admin.dashboard') }}" class="hover:text-indigo-600 transition">Admin Dashboard</a>
+            <span>/</span>
+            <a href="{{ url_for('admin.all_tickets') }}" class="hover:text-indigo-600 transition">All Tickets</a>
+            <span>/</span>
+            <span class="font-mono font-bold text-slate-800">{{ ticket.ticket_number }}</span>
+        </nav>
+
+        <form method="POST" action="{{ url_for('admin.delete_ticket', ticket_number=ticket.ticket_number) }}" onsubmit="return confirm('Admin warning: Permanently delete ticket #{{ ticket.ticket_number }}?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                <i class="fa-solid fa-trash-can text-[11px]"></i>
+                <span>Delete Ticket</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Ticket Summary Banner -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">
+                {{ ticket.ticket_number }}
+            </span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full border {{ ticket.status_color }}">
+                <i class="fa-solid fa-circle text-[8px] mr-1"></i> {{ ticket.status }}
+            </span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full border {{ ticket.priority_color }}">
+                {{ ticket.priority }} Priority
+            </span>
+            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                {{ ticket.category }}
+            </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">{{ ticket.title }}</h1>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+            <span>Employee: <strong class="text-slate-800">{{ ticket.creator.full_name }}</strong> ({{ ticket.creator.employee_id }})</span>
+            <span>•</span>
+            <span>Department: <strong class="text-slate-800">{{ ticket.creator.department }}</strong></span>
+            <span>•</span>
+            <span>Logged: <strong class="text-slate-700 font-mono">{{ ticket.created_at|datetime_format }}</strong></span>
+        </div>
+    </div>
+
+    <!-- Admin Operational Control Form Card -->
+    <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-800 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400">
+                    <i class="fa-solid fa-sliders text-sm"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-base text-white">IT Management Actions</h2>
+                    <p class="text-xs text-slate-400">Assign engineers, update workflow status, and submit resolution details</p>
+                </div>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-mono font-medium">
+                Admin Panel
+            </span>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin.update_ticket', ticket_number=ticket.ticket_number) }}" class="space-y-4">
+            {{ update_form.hidden_tag() }}
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Status -->
+                <div>
+                    <label for="status" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                        Workflow Status
+                    </label>
+                    {{ update_form.status(id="status", class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition") }}
+                </div>
+
+                <!-- Priority -->
+                <div>
+                    <label for="priority" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                        Priority Level
+                    </label>
+                    {{ update_form.priority(id="priority", class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition") }}
+                </div>
+
+                <!-- Assign To -->
+                <div>
+                    <label for="assigned_to_id" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                        Assign Support Staff
+                    </label>
+                    {{ update_form.assigned_to_id(id="assigned_to_id", class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition") }}
+                </div>
+            </div>
+
+            <!-- Resolution Notes -->
+            <div>
+                <label for="resolution_notes" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                    Resolution Details / Root Cause Notes
+                </label>
+                {{ update_form.resolution_notes(id="resolution_notes", rows="3", class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 transition font-sans", placeholder="Describe the diagnosed root cause, corrective actions applied, or instructions for the employee...") }}
+            </div>
+
+            <div class="flex items-center justify-end pt-2">
+                <button type="submit" class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-white font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow-md transition transform active:scale-98">
+                    <i class="fa-solid fa-floppy-disk text-xs"></i>
+                    <span>Apply Updates</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 2 Column Layout: Details & Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left 2 Cols: Issue Description & Comments -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Issue Description -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-3">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <i class="fa-solid fa-align-left text-indigo-500"></i> Original Request Description
+                </h3>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-sans">
+                    {{ ticket.description }}
+                </div>
+            </div>
+
+            <!-- Resolution Notes (if saved) -->
+            {% if ticket.resolution_notes %}
+                <div class="bg-emerald-50/70 rounded-3xl border border-emerald-200 p-6 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i> Active Resolution Notes
+                        </h3>
+                        {% if ticket.resolved_at %}
+                            <span class="text-xs text-emerald-700 font-mono">Resolved on {{ ticket.resolved_at|datetime_format }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-4 bg-white rounded-2xl border border-emerald-100 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap shadow-2xs">
+                        {{ ticket.resolution_notes }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Conversation & Comments -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-comments text-indigo-500"></i> Ticket Conversation & Notes
+                    </h3>
+                    <span class="text-xs text-slate-400 font-mono">{{ ticket.comments|length }} item(s)</span>
+                </div>
+
+                <!-- Comment Items -->
+                <div class="space-y-4">
+                    {% for comment in ticket.comments %}
+                        <div class="flex gap-3 p-4 rounded-2xl {{ 'bg-amber-50/80 border border-amber-200' if comment.is_internal else ('bg-indigo-50/60 border border-indigo-100' if comment.author.is_admin() or comment.author.is_engineer() else 'bg-slate-50 border border-slate-100') }}">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0 {{ 'bg-amber-600' if comment.is_internal else ('bg-indigo-600' if comment.author.is_admin() or comment.author.is_engineer() else 'bg-slate-600') }}">
+                                {{ comment.author.full_name[:2].upper() }}
+                            </div>
+                            <div class="flex-1 space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-xs text-slate-900">{{ comment.author.full_name }}</span>
+                                        {% if comment.is_internal %}
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900 flex items-center gap-1">
+                                                <i class="fa-solid fa-lock text-[9px]"></i> Internal IT Note (Staff Only)
+                                            </span>
+                                        {% elif comment.author.is_admin() %}
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">IT Admin</span>
+                                        {% elif comment.author.is_engineer() %}
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">Support Staff</span>
+                                        {% else %}
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-200 text-slate-600">Employee</span>
+                                        {% endif %}
+                                    </div>
+                                    <span class="text-[11px] text-slate-400 font-mono">{{ comment.created_at|datetime_format }}</span>
+                                </div>
+                                <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">{{ comment.content }}</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="py-6 text-center text-xs text-slate-400 italic">
+                            No messages or notes posted yet.
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Add Comment / Internal Note Form -->
+                <form method="POST" action="{{ url_for('admin.add_comment', ticket_number=ticket.ticket_number) }}" class="space-y-3 pt-4 border-t border-slate-100">
+                    {{ comment_form.hidden_tag() }}
+                    <div>
+                        <label for="content" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                            Post Communication
+                        </label>
+                        {{ comment_form.content(rows="3", class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-2xs font-sans", placeholder="Type message or internal engineering note...") }}
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-amber-800 font-medium select-none bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                            {{ comment_form.is_internal(class="rounded border-amber-300 text-amber-600 focus:ring-amber-500") }}
+                            <span><i class="fa-solid fa-lock text-[10px] mr-1"></i> Make this an internal note (hidden from employee)</span>
+                        </label>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-sm transition">
+                            <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                            <span>Post</span>
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Right 1 Col: Employee Info & Timeline -->
+        <div class="space-y-6">
+
+            <!-- Employee Info Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block border-b border-slate-100 pb-2">Requester Information</span>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-sm">
+                        {{ ticket.creator.full_name[:2].upper() }}
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-900">{{ ticket.creator.full_name }}</h4>
+                        <span class="text-xs font-mono text-indigo-600 font-semibold">{{ ticket.creator.employee_id }}</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-2 text-xs text-slate-600">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Department:</span>
+                        <span class="font-medium text-slate-800">{{ ticket.creator.department }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Email:</span>
+                        <span class="font-medium text-slate-800">{{ ticket.creator.email }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Phone:</span>
+                        <span class="font-medium text-slate-800">{{ ticket.creator.phone or 'Not provided' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Assignee Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block border-b border-slate-100 pb-2">Assigned Staff</span>
+                {% if ticket.assignee %}
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">
+                            {{ ticket.assignee.full_name[:2].upper() }}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-900">{{ ticket.assignee.full_name }}</h4>
+                            <span class="text-xs text-indigo-600 font-semibold uppercase">{{ ticket.assignee.role.title() }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold text-center border border-amber-200">
+                        ⚠️ Currently Unassigned
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Audit Trail Timeline -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block border-b border-slate-100 pb-2">Audit History</span>
+                <div class="space-y-4 relative">
+                    {% for item in ticket.timeline %}
+                        <div class="relative pl-6 pb-2 timeline-stem text-xs">
+                            <span class="absolute left-0 top-1 w-2.5 h-2.5 rounded-full bg-indigo-500 ring-4 ring-indigo-50"></span>
+                            <div class="font-bold text-slate-800">{{ item.action }}</div>
+                            {% if item.details %}
+                                <div class="text-[11px] text-slate-500 mt-0.5">{{ item.details }}</div>
+                            {% endif %}
+                            <div class="text-[10px] text-slate-400 font-mono mt-1">{{ item.created_at|datetime_format }}</div>
+                        </div>
+                    {% else %}
+                        <div class="text-xs text-slate-400 italic">No history logged.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

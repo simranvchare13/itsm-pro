@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}500 Internal Error - ITSM-Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-16 text-center space-y-4">
+    <div class="w-16 h-16 rounded-3xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <div class="space-y-1">
+        <span class="text-xs font-mono font-bold text-amber-600 uppercase tracking-widest">Error 500</span>
+        <h1 class="text-2xl font-extrabold text-slate-900">System Error</h1>
+        <p class="text-slate-500 text-xs sm:text-sm">An unexpected condition was encountered. The transaction has been rolled back safely.</p>
+    </div>
+    <div class="pt-2">
+        <a href="{{ url_for('main.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-sm transition">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+            <span>Return to Dashboard</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

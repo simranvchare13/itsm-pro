@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ITSM-Pro{% endblock %} - IT Service Management</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+</head>
+<body class="min-h-full flex flex-col font-sans text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Left: Brand Logo & Links -->
+                <div class="flex items-center gap-8">
+                    <a href="{{ url_for('main.index') }}" class="flex items-center gap-2.5 text-white font-bold text-xl tracking-tight hover:opacity-90 transition">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                            <i class="fa-solid fa-headset text-white text-base"></i>
+                        </div>
+                        <span class="tracking-tight font-extrabold text-lg">ITSM<span class="text-indigo-400">-Pro</span></span>
+                    </a>
+
+                    {% if current_user.is_authenticated %}
+                    <nav class="hidden md:flex items-center gap-1">
+                        {% if current_user.is_admin() %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ 'bg-slate-800 text-white font-semibold' if request.endpoint == 'admin.dashboard' else 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                                <i class="fa-solid fa-chart-pie mr-1.5 text-xs text-indigo-400"></i> Admin Center
+                            </a>
+                            <a href="{{ url_for('admin.all_tickets') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ 'bg-slate-800 text-white font-semibold' if request.endpoint in ['admin.all_tickets', 'admin.ticket_detail'] else 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                                <i class="fa-solid fa-ticket mr-1.5 text-xs text-indigo-400"></i> All Tickets
+                            </a>
+                            <a href="{{ url_for('admin.users') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ 'bg-slate-800 text-white font-semibold' if request.endpoint == 'admin.users' else 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                                <i class="fa-solid fa-users mr-1.5 text-xs text-indigo-400"></i> Users & Roles
+                            </a>
+                        {% endif %}
+
+                        <!-- Employee Menu Items (Always visible to all authenticated users) -->
+                        <a href="{{ url_for('employee.dashboard') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ 'bg-slate-800 text-white font-semibold' if request.endpoint == 'employee.dashboard' else 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-gauge mr-1.5 text-xs text-emerald-400"></i> My Portal
+                        </a>
+                        <a href="{{ url_for('employee.my_tickets') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ 'bg-slate-800 text-white font-semibold' if request.endpoint in ['employee.my_tickets', 'employee.ticket_detail'] and not request.path.startswith('/admin') else 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-list-check mr-1.5 text-xs text-emerald-400"></i> My Tickets
+                        </a>
+                    </nav>
+                    {% endif %}
+                </div>
+
+                <!-- Right: Action CTA & User Profile -->
+                <div class="flex items-center gap-3">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('employee.new_ticket') }}" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition transform active:scale-95">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Raise Ticket</span>
+                        </a>
+
+                        <div class="relative flex items-center gap-2 pl-3 border-l border-slate-700">
+                            <div class="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-xs font-bold text-white shadow-inner">
+                                {{ current_user.full_name[:2].upper() }}
+                            </div>
+                            <div class="hidden lg:flex flex-col text-left">
+                                <span class="text-xs font-semibold text-white leading-tight truncate max-w-[120px]">{{ current_user.full_name }}</span>
+                                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-mono">
+                                    {% if current_user.is_admin() %}
+                                        <span class="text-indigo-400 font-bold">Admin</span>
+                                    {% elif current_user.is_engineer() %}
+                                        <span class="text-emerald-400 font-bold">Engineer</span>
+                                    {% else %}
+                                        <span>{{ current_user.employee_id }}</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <a href="{{ url_for('auth.logout') }}" title="Sign Out" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition ml-1">
+                                <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="text-slate-300 hover:text-white px-3 py-2 rounded-lg text-sm font-medium transition">
+                            Sign In
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">
+                            Register
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Subbar -->
+        {% if current_user.is_authenticated %}
+        <div class="md:hidden flex items-center overflow-x-auto px-4 py-2 border-t border-slate-800 gap-2 bg-slate-900/90 text-xs">
+            {% if current_user.is_admin() %}
+                <a href="{{ url_for('admin.dashboard') }}" class="whitespace-nowrap px-2.5 py-1.5 rounded-md {{ 'bg-slate-800 text-white font-medium' if request.endpoint == 'admin.dashboard' else 'text-slate-400' }}">Admin Dashboard</a>
+                <a href="{{ url_for('admin.all_tickets') }}" class="whitespace-nowrap px-2.5 py-1.5 rounded-md {{ 'bg-slate-800 text-white font-medium' if request.endpoint == 'admin.all_tickets' else 'text-slate-400' }}">All Tickets</a>
+                <a href="{{ url_for('admin.users') }}" class="whitespace-nowrap px-2.5 py-1.5 rounded-md {{ 'bg-slate-800 text-white font-medium' if request.endpoint == 'admin.users' else 'text-slate-400' }}">Users</a>
+            {% endif %}
+            <a href="{{ url_for('employee.dashboard') }}" class="whitespace-nowrap px-2.5 py-1.5 rounded-md {{ 'bg-slate-800 text-white font-medium' if request.endpoint == 'employee.dashboard' else 'text-slate-400' }}">My Dashboard</a>
+            <a href="{{ url_for('employee.my_tickets') }}" class="whitespace-nowrap px-2.5 py-1.5 rounded-md {{ 'bg-slate-800 text-white font-medium' if request.endpoint == 'employee.my_tickets' else 'text-slate-400' }}">My Tickets</a>
+        </div>
+        {% endif %}
+    </header>
+
+    <!-- Flash Messages Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="space-y-2 mb-4">
+                    {% for category, message in messages %}
+                        {% set alert_classes = {
+                            'success': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                            'danger': 'bg-rose-50 text-rose-800 border-rose-200',
+                            'warning': 'bg-amber-50 text-amber-800 border-amber-200',
+                            'info': 'bg-blue-50 text-blue-800 border-blue-200'
+                        }.get(category, 'bg-slate-100 text-slate-800 border-slate-300') %}
+                        {% set icon_classes = {
+                            'success': 'fa-circle-check text-emerald-500',
+                            'danger': 'fa-circle-exclamation text-rose-500',
+                            'warning': 'fa-triangle-exclamation text-amber-500',
+                            'info': 'fa-circle-info text-blue-500'
+                        }.get(category, 'fa-bell text-slate-500') %}
+                        <div class="flex items-center justify-between p-4 rounded-xl border {{ alert_classes }} shadow-xs text-sm transition-all" role="alert">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid {{ icon_classes }} text-base flex-shrink-0"></i>
+                                <span class="font-medium">{{ message }}</span>
+                            </div>
+                            <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 p-1 rounded-md transition">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto bg-white border-t border-slate-200 text-slate-500 text-xs py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-700">ITSM-Pro</span>
+                <span>•</span>
+                <span>Enterprise IT Service Management System</span>
+            </div>
+            <div class="flex items-center gap-4 text-slate-400">
+                <span class="inline-flex items-center gap-1.5 text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full text-[11px] font-medium border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    System Operational
+                </span>
+                <span>Flask 3.1 & SQLAlchemy & Tailwind CSS</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

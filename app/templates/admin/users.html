@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - IT Admin - ITSM-Pro{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-1">
+                <i class="fa-solid fa-users"></i> Access Control & Personnel
+            </div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">User Management</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Oversee employee accounts, assign IT support engineer roles, and manage permissions</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-semibold">
+                Total Users: {{ users|length }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Department Summary Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {% for dept, count in departments %}
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block truncate" title="{{ dept }}">{{ dept }}</span>
+                <div class="text-lg font-extrabold text-slate-800">{{ count }} user{{ 's' if count != 1 else '' }}</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50/80 border-b border-slate-100 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                    <tr>
+                        <th class="py-3.5 px-4">Employee ID</th>
+                        <th class="py-3.5 px-4">User Details</th>
+                        <th class="py-3.5 px-4">Department</th>
+                        <th class="py-3.5 px-4">Phone</th>
+                        <th class="py-3.5 px-4">Role</th>
+                        <th class="py-3.5 px-4">Status</th>
+                        <th class="py-3.5 px-4">Tickets Raised</th>
+                        <th class="py-3.5 px-4 text-right">Role Actions</th>
+                        <th class="py-3.5 px-4 text-right">Account State</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for u in users %}
+                        <tr class="hover:bg-slate-50/60 transition">
+                            <!-- Employee ID -->
+                            <td class="py-4 px-4 font-mono font-bold text-indigo-600 whitespace-nowrap">
+                                {{ u.employee_id }}
+                            </td>
+
+                            <!-- User details -->
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <div class="font-bold text-slate-900">{{ u.full_name }}</div>
+                                <div class="text-[11px] text-slate-400 font-mono">{{ u.email }}</div>
+                            </td>
+
+                            <!-- Department -->
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[11px]">
+                                    {{ u.department }}
+                                </span>
+                            </td>
+
+                            <!-- Phone -->
+                            <td class="py-4 px-4 whitespace-nowrap text-slate-500">
+                                {{ u.phone or '—' }}
+                            </td>
+
+                            <!-- Role badge -->
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                {% if u.role == 'admin' %}
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                        <i class="fa-solid fa-shield-halved text-[9px]"></i> Admin
+                                    </span>
+                                {% elif u.role == 'engineer' %}
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <i class="fa-solid fa-wrench text-[9px]"></i> Support Engineer
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                        Employee
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Status -->
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                {% if u.is_active %}
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-rose-500">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Deactivated
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Tickets Count -->
+                            <td class="py-4 px-4 whitespace-nowrap font-mono font-bold text-slate-700">
+                                {{ u.tickets_created.count() }}
+                            </td>
+
+                            <!-- Role Changer -->
+                            <td class="py-4 px-4 text-right whitespace-nowrap">
+                                <form method="POST" action="{{ url_for('admin.change_user_role', user_id=u.id) }}" class="inline-flex items-center gap-1">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <select name="role" onchange="this.form.submit()" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs focus:ring-1 focus:ring-indigo-500" {% if u.id == current_user.id %}disabled title="Cannot change own role"{% endif %}>
+                                        <option value="employee" {% if u.role == 'employee' %}selected{% endif %}>Employee</option>
+                                        <option value="engineer" {% if u.role == 'engineer' %}selected{% endif %}>Engineer</option>
+                                        <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+                                    </select>
+                                </form>
+                            </td>
+
+                            <!-- Active Toggle -->
+                            <td class="py-4 px-4 text-right whitespace-nowrap">
+                                {% if u.id != current_user.id %}
+                                    <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" class="inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        {% if u.is_active %}
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition" title="Deactivate user">
+                                                Deactivate
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg border border-emerald-200 text-emerald-600 hover:bg-emerald-50 text-[11px] font-semibold transition" title="Activate user">
+                                                Activate
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                {% else %}
+                                    <span class="text-[11px] text-slate-400 italic">Self (Admin)</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

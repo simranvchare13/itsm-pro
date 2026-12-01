@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Registration - ITSM-Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto py-6">
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-8 sm:p-10 space-y-6">
+        
+        <div class="text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mx-auto text-indigo-600 text-xl shadow-xs">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Create Employee Account</h2>
+            <p class="text-slate-500 text-xs sm:text-sm">Register to submit IT requests, track incidents, and access internal support</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" class="space-y-4">
+            {{ form.hidden_tag() }}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Employee ID -->
+                <div>
+                    <label for="employee_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Employee ID <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-id-badge text-sm"></i>
+                        </span>
+                        {{ form.employee_id(id="employee_id", class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 uppercase transition shadow-2xs", placeholder="e.g. EMP-2045") }}
+                    </div>
+                    {% for error in form.employee_id.errors %}
+                        <p class="mt-1 text-xs text-rose-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                        </p>
+                    {% endfor %}
+                    <span class="text-[11px] text-slate-400">Must be unique within organization.</span>
+                </div>
+
+                <!-- Full Name -->
+                <div>
+                    <label for="full_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Full Name <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-user text-sm"></i>
+                        </span>
+                        {{ form.full_name(id="full_name", class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-2xs", placeholder="e.g. Sarah Jenkins") }}
+                    </div>
+                    {% for error in form.full_name.errors %}
+                        <p class="mt-1 text-xs text-rose-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Email -->
+                <div>
+                    <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Work Email <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-envelope text-sm"></i>
+                        </span>
+                        {{ form.email(id="email", class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 lowercase transition shadow-2xs", placeholder="sarah@company.com") }}
+                    </div>
+                    {% for error in form.email.errors %}
+                        <p class="mt-1 text-xs text-rose-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <!-- Department -->
+                <div>
+                    <label for="department" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Department <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-building text-sm"></i>
+                        </span>
+                        {{ form.department(id="department", class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-2xs bg-white") }}
+                    </div>
+                    {% for error in form.department.errors %}
+                        <p class="mt-1 text-xs text-rose-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Phone (optional) -->
+            <div>
+                <label for="phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Phone / Extension <span class="text-slate-400 font-normal">(Optional)</span>
+                </label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                        <i class="fa-solid fa-phone text-sm"></i>
+                    </span>
+                    {{ form.phone(id="phone", class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-2xs", placeholder="+1 (555) 019-2834") }}
+                </div>
+                {% for error in form.phone.errors %}
+                    <p class="mt-1 text-xs text-rose-600 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                    </p>
+                {% endfor %}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Password -->
+                <div>
+                    <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Password <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        {{ form.password(id="password", class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-2xs", placeholder="Min. 6 characters") }}
+                    </div>
+                    {% for error in form.password.errors %}
+                        <p class="mt-1 text-xs text-rose-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <!-- Confirm Password -->
+                <div>
+                    <label for="confirm_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Confirm Password <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-shield-check text-sm"></i>
+                        </span>
+                        {{ form.confirm_password(id="confirm_password", class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-2xs", placeholder="Re-enter password") }}
+                    </div>
+                    {% for error in form.confirm_password.errors %}
+                        <p class="mt-1 text-xs text-rose-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-semibold text-sm bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 shadow-md shadow-indigo-600/30 transition transform active:scale-98">
+                    <i class="fa-solid fa-id-card text-xs"></i>
+                    <span>Complete Registration</span>
+                </button>
+            </div>
+        </form>
+
+        <div class="text-center pt-2 border-t border-slate-100">
+            <p class="text-xs text-slate-500">
+                Already registered in the system? 
+                <a href="{{ url_for('auth.login') }}" class="font-bold text-indigo-600 hover:text-indigo-800 transition">
+                    Sign In
+                </a>
+            </p>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
